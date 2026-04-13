@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的名字 — 个人主页</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0e1016;
+    --surface: #161922;
+    --border: rgba(255,255,255,0.06);
+    --text: #e8e6e1;
+    --text-dim: #8a8a8a;
+    --accent: #c9a96e;
+    --accent-glow: rgba(201,169,110,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* — Grain overlay — */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  a { color: var(--accent); text-decoration: none; transition: opacity .2s; }
+  a:hover { opacity: .75; }
+
+  /* — Layout — */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+
+  /* — Hero — */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    top: 15%; right: -80px;
+    filter: blur(80px);
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-40px, 30px); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 3.5rem;
+  }
+
+  /* — Avatar — */
+  .hero-avatar {
+    flex-shrink: 0;
+    opacity: 0; animation: fadeUp .8s .1s forwards;
+  }
+  .avatar-wrapper {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--accent), rgba(201,169,110,0.2));
+    box-shadow: 0 0 40px var(--accent-glow), 0 0 80px rgba(201,169,110,0.06);
+  }
+  .avatar-wrapper img {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: var(--surface);
+  }
+  .avatar-placeholder {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .hero-text { flex: 1; min-width: 0; }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp .8s .2s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.2rem;
+    opacity: 0; animation: fadeUp .8s .4s forwards;
+  }
+  .hero-name .accent { color: var(--accent); }
+
+  .hero-bio {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    opacity: 0; animation: fadeUp .8s .6s forwards;
+  }
+
+  .hero-links {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp .8s .8s forwards;
+  }
+  .hero-links a {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .6rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: .85rem;
+    color: var(--text-dim);
+    transition: all .25s;
+  }
+  .hero-links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 1;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  /* — Sections — */
+  section { padding: 5rem 0; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: .4rem;
+  }
+  .section-line {
+    width: 40px; height: 2px;
+    background: var(--accent);
+    margin-bottom: 2.5rem;
+  }
+
+  /* — Publications — */
+  .pub-list { list-style: none; }
+  .pub-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.2rem;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .pub-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 36px rgba(0,0,0,.35);
+  }
+  .pub-venue {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .55rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .pub-venue .pub-year {
+    color: var(--text-dim);
+    font-size: .68rem;
+  }
+  .pub-title {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: .4rem;
+    line-height: 1.45;
+  }
+  .pub-authors {
+    color: var(--text-dim);
+    font-size: .85rem;
+    margin-bottom: .5rem;
+  }
+  .pub-authors strong { color: var(--text); font-weight: 500; }
+  .pub-links {
+    display: flex; gap: .8rem; flex-wrap: wrap;
+  }
+  .pub-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .05em;
+    padding: .3rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    transition: all .2s;
+  }
+  .pub-links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  /* — Timeline — */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .timeline-item { margin-bottom: 2.5rem; position: relative; }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2rem; top: .55rem;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+  .timeline-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    color: var(--accent);
+    margin-bottom: .25rem;
+  }
+  .timeline-item h3 { font-size: 1.05rem; font-weight: 500; margin-bottom: .2rem; }
+  .timeline-item p { color: var(--text-dim); font-size: .88rem; }
+
+  /* — Two-column experience — */
+  .experience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+  .experience-col .col-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.8rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .experience-col .col-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* — Footer — */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 0;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: .8rem;
+  }
+
+  /* — Animations — */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .7s, transform .7s;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* — Responsive — */
+  @media (max-width: 720px) {
+    .hero-content { flex-direction: column; text-align: center; gap: 2rem; }
+    .hero-bio { margin-left: auto; margin-right: auto; }
+    .hero-links { justify-content: center; }
+    .avatar-wrapper { width: 140px; height: 140px; }
+    .experience-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 1.2rem; }
+    section { padding: 3.5rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="container hero-content">
+
+    <!-- 📷 头像：将下方的 avatar-placeholder 替换为 <img src="photo.jpg" alt="头像"> -->
+    <div class="hero-avatar">
+      <div class="avatar-wrapper">
+        <!-- 替换为你的照片：<img src="photo.jpg" alt="张三的照片"> -->
+        <div class="avatar-placeholder">张</div>
+      </div>
+    </div>
+
+    <div class="hero-text">
+      <p class="hero-label">👋 你好，我是</p>
+      <h1 class="hero-name">张<span class="accent">三</span></h1>
+      <p class="hero-bio">一名热爱开源的全栈开发者 / 设计爱好者 / 终身学习者。专注于构建优雅且实用的数字产品。</p>
+      <div class="hero-links">
+        <a href="https://github.com/你的用户名" target="_blank">⌘ GitHub</a>
+        <a href="mailto:your@email.com">✉ 邮箱</a>
+        <a href="https://scholar.google.com/" target="_blank">🎓 Google Scholar</a>
+        <a href="#publications">↓ Publications</a>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ========== PUBLICATIONS ========== -->
+<section id="publications">
+  <div class="container">
+    <h2 class="section-title reveal">Publications</h2>
+    <div class="section-line reveal"></div>
+    <ul class="pub-list">
+
+      <li class="pub-item reveal">
+        <p class="pub-venue">NeurIPS 2025 <span class="pub-year">· Spotlight</span></p>
+        <p class="pub-title">Towards Efficient Reasoning in Large Language Models via Structured Pruning</p>
+        <p class="pub-authors"><strong>张三</strong>, 李四, 王五, 赵六</p>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">arXiv</a>
+          <a href="#">Code</a>
+        </div>
+      </li>
+
+      <li class="pub-item reveal">
+        <p class="pub-venue">ACL 2024</p>
+        <p class="pub-title">Multi-Modal Alignment with Contrastive Learning for Low-Resource Settings</p>
+        <p class="pub-authors"><strong>张三</strong>, 李四, 王五</p>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">arXiv</a>
+          <a href="#">Demo</a>
+        </div>
+      </li>
+
+      <li class="pub-item reveal">
+        <p class="pub-venue">CVPR 2023</p>
+        <p class="pub-title">Self-Supervised Visual Representation Learning with Dynamic Graph Networks</p>
+        <p class="pub-authors">李四, <strong>张三</strong>, 赵六</p>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">Code</a>
+        </div>
+      </li>
+
+    </ul>
+  </div>
+</section>
+
+<!-- ========== EXPERIENCE ========== -->
+<section id="experience">
+  <div class="container">
+    <h2 class="section-title reveal">经历</h2>
+    <div class="section-line reveal"></div>
+
+    <div class="experience-grid">
+
+      <!-- 工作经历 -->
+      <div class="experience-col reveal">
+        <p class="col-label">💼 工作经历</p>
+        <div class="timeline">
+          <div class="timeline-item">
+            <p class="timeline-date">2024 — 至今</p>
+            <h3>某科技公司 · 高级前端工程师</h3>
+            <p>负责核心产品的前端架构设计与性能优化。</p>
+          </div>
+          <div class="timeline-item">
+            <p class="timeline-date">2021 — 2024</p>
+            <h3>某互联网公司 · 全栈开发</h3>
+            <p>从零搭建内部管理系统，服务 2000+ 用户。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 教育经历 -->
+      <div class="experience-col reveal">
+        <p class="col-label">🎓 教育经历</p>
+        <div class="timeline">
+          <div class="timeline-item">
+            <p class="timeline-date">2021 — 2024</p>
+            <h3>某大学 · 计算机科学硕士</h3>
+            <p>研究方向：自然语言处理与多模态学习。</p>
+          </div>
+          <div class="timeline-item">
+            <p class="timeline-date">2017 — 2021</p>
+            <h3>某大学 · 计算机科学学士</h3>
+            <p>GPA 3.8，获国家奖学金，参与多个开源项目。</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="container">
+    <p>© 2026 张三 · 使用 GitHub Pages 托管 · 用 ❤️ 构建</p>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
