@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>你的名字 — 个人主页</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<title>zc — 个人主页</title>
+<meta name="description" content="zc的个人主页：项目、论文、工作与教育经历。">
+<meta name="theme-color" content="#0e1016">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Noto+Sans+SC:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -43,12 +46,130 @@
 
   /* — Layout — */
   .container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+  section, footer { scroll-margin-top: 5.5rem; }
+
+  /* — Fixed navigation — */
+  .site-nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1000;
+    border-bottom: 1px solid transparent;
+    background: rgba(14,16,22,.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: background .25s, border-color .25s, box-shadow .25s;
+  }
+  .site-nav.scrolled {
+    background: rgba(14,16,22,.92);
+    border-color: var(--border);
+    box-shadow: 0 8px 30px rgba(0,0,0,.16);
+  }
+  .nav-inner {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .nav-brand {
+    position: relative;
+    z-index: 2;
+    color: var(--text);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .nav-brand span { color: var(--accent); }
+  .nav-menu { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-links { display: flex; align-items: center; gap: 1.4rem; list-style: none; }
+  .nav-links a {
+    position: relative;
+    padding: .4rem 0;
+    color: var(--text-dim);
+    font-size: .82rem;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 100%; bottom: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: right .25s;
+  }
+  .nav-links a:hover,
+  .nav-links a.active { color: var(--text); opacity: 1; }
+  .nav-links a:hover::after,
+  .nav-links a.active::after { right: 0; }
+  .lang-toggle {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    width: 76px;
+    height: 34px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+  .lang-toggle::before {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 33px; height: 26px;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: transform .25s ease;
+  }
+  html[lang="en"] .lang-toggle::before { transform: translateX(36px); }
+  .lang-toggle span {
+    position: relative;
+    z-index: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .68rem;
+    text-align: center;
+    transition: color .25s;
+  }
+  html[lang="zh-CN"] .lang-zh,
+  html[lang="en"] .lang-en { color: var(--bg); }
+  .menu-toggle {
+    position: relative;
+    z-index: 2;
+    display: none;
+    width: 44px; height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .menu-toggle span,
+  .menu-toggle::before,
+  .menu-toggle::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    width: 16px; height: 1px;
+    background: currentColor;
+    transition: transform .25s, opacity .25s, top .25s;
+  }
+  .menu-toggle::before { top: 15px; }
+  .menu-toggle span { top: 21px; }
+  .menu-toggle::after { top: 27px; }
+  .site-nav.menu-open .menu-toggle::before { top: 21px; transform: rotate(45deg); }
+  .site-nav.menu-open .menu-toggle span { opacity: 0; }
+  .site-nav.menu-open .menu-toggle::after { top: 21px; transform: rotate(-45deg); }
 
   /* — Hero — */
   .hero {
     min-height: 100vh;
     display: flex; align-items: center;
     position: relative;
+    padding-top: 68px;
+    overflow: hidden;
   }
   .hero::before {
     content: '';
@@ -165,6 +286,93 @@
     margin-bottom: 2.5rem;
   }
 
+  /* — Projects — */
+  .section-intro {
+    max-width: 640px;
+    margin: -1.4rem 0 2.5rem;
+    color: var(--text-dim);
+    font-size: .92rem;
+  }
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  .project-card {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: translateY(-5px);
+    border-color: rgba(201,169,110,.38);
+    box-shadow: 0 18px 42px rgba(0,0,0,.32);
+  }
+  .project-cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #11141c;
+  }
+  .project-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(14,16,22,.42), transparent 55%);
+    pointer-events: none;
+  }
+  .project-cover img {
+    width: 100%; height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .55s cubic-bezier(.2,.7,.2,1), filter .4s;
+  }
+  .project-card:hover .project-cover img { transform: scale(1.045); filter: saturate(1.12); }
+  .project-content { padding: 1.45rem 1.5rem 1.55rem; }
+  .project-topline {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .65rem;
+  }
+  .project-title { font-size: 1.08rem; font-weight: 500; }
+  .project-status {
+    flex-shrink: 0;
+    padding: .2rem .55rem;
+    border: 1px solid rgba(201,169,110,.28);
+    border-radius: 999px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .62rem;
+    letter-spacing: .04em;
+  }
+  .project-description {
+    min-height: 3.2em;
+    margin-bottom: 1rem;
+    color: var(--text-dim);
+    font-size: .86rem;
+  }
+  .project-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .project-tags span {
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .65rem;
+  }
+  .project-tags span::before { content: '#'; color: var(--accent); }
+  .project-link {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+  }
+  .project-link span { display: inline-block; transition: transform .2s; }
+  .project-link:hover span { transform: translateX(3px); }
+
   /* — Publications — */
   .pub-list { list-style: none; }
   .pub-item {
@@ -277,10 +485,58 @@
   /* — Footer — */
   footer {
     border-top: 1px solid var(--border);
-    padding: 3rem 0;
-    text-align: center;
+    padding: 4.5rem 0 2rem;
     color: var(--text-dim);
-    font-size: .8rem;
+  }
+  .footer-main {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+    padding-bottom: 3rem;
+  }
+  .footer-kicker {
+    margin-bottom: .65rem;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .footer-title {
+    max-width: 540px;
+    color: var(--text);
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.25;
+  }
+  .footer-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .footer-links a {
+    padding: .55rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-size: .78rem;
+  }
+  .footer-links a:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+  .back-to-top {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 46px; height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+  .back-to-top:hover { border-color: var(--accent); color: var(--accent); opacity: 1; transform: translateY(-2px); }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--border);
+    font-size: .74rem;
   }
 
   /* — Animations — */
@@ -290,59 +546,186 @@
   }
 
   .reveal {
-    opacity: 0; transform: translateY(24px);
+    opacity: 1; transform: translateY(0);
     transition: opacity .7s, transform .7s;
   }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-ready .reveal { opacity: 0; transform: translateY(24px); }
+  .reveal-ready .reveal.visible { opacity: 1; transform: translateY(0); }
 
   /* — Responsive — */
   @media (max-width: 720px) {
+    .nav-inner { min-height: 62px; }
+    .menu-toggle { display: block; }
+    .nav-menu {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.6rem;
+      padding: 84px 1.2rem 1.5rem;
+      background: rgba(14,16,22,.98);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(0,0,0,.25);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-12px);
+      transition: opacity .25s, visibility .25s, transform .25s;
+    }
+    .site-nav.menu-open .nav-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .nav-links { flex-direction: column; align-items: stretch; gap: 0; }
+    .nav-links li { border-bottom: 1px solid var(--border); }
+    .nav-links a { display: block; padding: .9rem 0; font-size: .95rem; }
+    .nav-links a::after { display: none; }
+    .lang-toggle { align-self: flex-start; }
+    .hero { padding-top: 62px; }
     .hero-content { flex-direction: column; text-align: center; gap: 2rem; }
     .hero-bio { margin-left: auto; margin-right: auto; }
     .hero-links { justify-content: center; }
     .avatar-wrapper { width: 140px; height: 140px; }
+    .project-grid { grid-template-columns: 1fr; }
     .experience-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .footer-main { align-items: flex-start; gap: 2rem; }
   }
   @media (max-width: 600px) {
     .container { padding: 0 1.2rem; }
     section { padding: 3.5rem 0; }
+    .footer-main { flex-direction: column; }
+    .footer-bottom { flex-direction: column; }
+    .project-description { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
   }
 </style>
 </head>
 <body>
 
+<!-- ========== FIXED NAVIGATION ========== -->
+<nav class="site-nav" id="site-nav" aria-label="主导航">
+  <div class="container nav-inner">
+    <a class="nav-brand" href="#top" aria-label="返回首页">Z<span>.</span></a>
+
+    <div class="nav-menu" id="nav-menu">
+      <ul class="nav-links">
+        <li><a href="#top" data-section="top" data-i18n="nav.home">首页</a></li>
+        <li><a href="#projects" data-section="projects" data-i18n="nav.projects">项目</a></li>
+        <li><a href="#publications" data-section="publications" data-i18n="nav.publications">论文</a></li>
+        <li><a href="#experience" data-section="experience" data-i18n="nav.experience">经历</a></li>
+        <li><a href="#contact" data-section="contact" data-i18n="nav.contact">联系</a></li>
+      </ul>
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to English">
+        <span class="lang-zh">中</span>
+        <span class="lang-en">EN</span>
+      </button>
+    </div>
+
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="打开菜单">
+      <span></span>
+    </button>
+  </div>
+</nav>
+
 <!-- ========== HERO ========== -->
-<header class="hero">
+<header class="hero" id="top">
   <div class="container hero-content">
 
     <!-- 📷 头像：将下方的 avatar-placeholder 替换为 <img src="photo.jpg" alt="头像"> -->
     <div class="hero-avatar">
       <div class="avatar-wrapper">
         <!-- 替换为你的照片：<img src="photo.jpg" alt="张三的照片"> -->
-        <div class="avatar-placeholder">张</div>
+        <div class="avatar-placeholder" aria-hidden="true">张</div>
       </div>
     </div>
 
     <div class="hero-text">
-      <p class="hero-label">👋 你好，我是</p>
+      <p class="hero-label" data-i18n="hero.label">👋 你好，我是</p>
       <h1 class="hero-name">张<span class="accent">三</span></h1>
-      <p class="hero-bio">一名热爱开源的全栈开发者 / 设计爱好者 / 终身学习者。专注于构建优雅且实用的数字产品。</p>
+      <p class="hero-bio" data-i18n="hero.bio">一名热爱开源的全栈开发者 / 设计爱好者 / 终身学习者。专注于构建优雅且实用的数字产品。</p>
       <div class="hero-links">
-        <a href="https://github.com/你的用户名" target="_blank">⌘ GitHub</a>
-        <a href="mailto:your@email.com">✉ 邮箱</a>
-        <a href="https://scholar.google.com/" target="_blank">🎓 Google Scholar</a>
-        <a href="#publications">↓ Publications</a>
+        <a href="https://github.com/zacz08" target="_blank" rel="noreferrer">⌘ GitHub</a>
+        <a href="mailto:zacharyzhang95@163.com" data-i18n="hero.email">✉ 邮箱</a>
+        <a href="https://scholar.google.com/" target="_blank" rel="noreferrer">🎓 Google Scholar</a>
+        <a href="#projects" data-i18n="hero.explore">↓ 查看项目</a>
       </div>
     </div>
 
   </div>
 </header>
 
+<!-- ========== PROJECTS ========== -->
+<section id="projects">
+  <div class="container">
+    <h2 class="section-title reveal" data-i18n="projects.title">精选项目</h2>
+    <div class="section-line reveal"></div>
+    <p class="section-intro reveal" data-i18n="projects.intro">以下为示例项目卡片。你可以稍后替换封面、介绍、技术栈和项目链接。</p>
+
+    <div class="project-grid">
+      <article class="project-card reveal">
+        <div class="project-cover">
+          <img src="assets/project-placeholder-1.svg" alt="个人知识库项目示例封面" data-i18n-alt="project1.alt" loading="lazy">
+        </div>
+        <div class="project-content">
+          <div class="project-topline">
+            <h3 class="project-title" data-i18n="project1.title">个人知识库</h3>
+            <span class="project-status" data-i18n="projects.sample">示例</span>
+          </div>
+          <p class="project-description" data-i18n="project1.description">用于整理笔记、收藏与研究资料的全栈知识管理应用。</p>
+          <div class="project-footer">
+            <div class="project-tags"><span>React</span><span>Node.js</span></div>
+            <span class="project-link" data-i18n="projects.comingSoon">详情待添加 →</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="project-card reveal">
+        <div class="project-cover">
+          <img src="assets/project-placeholder-2.svg" alt="数据可视化项目示例封面" data-i18n-alt="project2.alt" loading="lazy">
+        </div>
+        <div class="project-content">
+          <div class="project-topline">
+            <h3 class="project-title" data-i18n="project2.title">数据可视化平台</h3>
+            <span class="project-status" data-i18n="projects.sample">示例</span>
+          </div>
+          <p class="project-description" data-i18n="project2.description">将复杂数据转化为清晰、可交互图表的轻量分析平台。</p>
+          <div class="project-footer">
+            <div class="project-tags"><span>TypeScript</span><span>D3.js</span></div>
+            <span class="project-link" data-i18n="projects.comingSoon">详情待添加 →</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="project-card reveal">
+        <div class="project-cover">
+          <img src="assets/project-placeholder-3.svg" alt="开源开发工具项目示例封面" data-i18n-alt="project3.alt" loading="lazy">
+        </div>
+        <div class="project-content">
+          <div class="project-topline">
+            <h3 class="project-title" data-i18n="project3.title">开源开发工具</h3>
+            <span class="project-status" data-i18n="projects.sample">示例</span>
+          </div>
+          <p class="project-description" data-i18n="project3.description">用于自动化重复工作、提升团队开发效率的命令行工具。</p>
+          <div class="project-footer">
+            <div class="project-tags"><span>Python</span><span>CLI</span></div>
+            <span class="project-link" data-i18n="projects.comingSoon">详情待添加 →</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ========== PUBLICATIONS ========== -->
 <section id="publications">
   <div class="container">
     <h2 class="section-title reveal">Publications</h2>
     <div class="section-line reveal"></div>
+    <p class="section-intro reveal" data-i18n="publications.intro">以下论文目前为模板示例，请替换为你的真实发表内容与链接。</p>
     <ul class="pub-list">
 
       <li class="pub-item reveal">
@@ -350,9 +733,9 @@
         <p class="pub-title">Towards Efficient Reasoning in Large Language Models via Structured Pruning</p>
         <p class="pub-authors"><strong>张三</strong>, 李四, 王五, 赵六</p>
         <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">arXiv</a>
-          <a href="#">Code</a>
+          <a href="#" data-placeholder-link>PDF</a>
+          <a href="#" data-placeholder-link>arXiv</a>
+          <a href="#" data-placeholder-link>Code</a>
         </div>
       </li>
 
@@ -361,9 +744,9 @@
         <p class="pub-title">Multi-Modal Alignment with Contrastive Learning for Low-Resource Settings</p>
         <p class="pub-authors"><strong>张三</strong>, 李四, 王五</p>
         <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">arXiv</a>
-          <a href="#">Demo</a>
+          <a href="#" data-placeholder-link>PDF</a>
+          <a href="#" data-placeholder-link>arXiv</a>
+          <a href="#" data-placeholder-link>Demo</a>
         </div>
       </li>
 
@@ -372,8 +755,8 @@
         <p class="pub-title">Self-Supervised Visual Representation Learning with Dynamic Graph Networks</p>
         <p class="pub-authors">李四, <strong>张三</strong>, 赵六</p>
         <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">Code</a>
+          <a href="#" data-placeholder-link>PDF</a>
+          <a href="#" data-placeholder-link>Code</a>
         </div>
       </li>
 
@@ -384,41 +767,41 @@
 <!-- ========== EXPERIENCE ========== -->
 <section id="experience">
   <div class="container">
-    <h2 class="section-title reveal">经历</h2>
+    <h2 class="section-title reveal" data-i18n="experience.title">经历</h2>
     <div class="section-line reveal"></div>
 
     <div class="experience-grid">
 
       <!-- 工作经历 -->
       <div class="experience-col reveal">
-        <p class="col-label">💼 工作经历</p>
+        <p class="col-label" data-i18n="experience.work">💼 工作经历</p>
         <div class="timeline">
           <div class="timeline-item">
-            <p class="timeline-date">2024 — 至今</p>
-            <h3>某科技公司 · 高级前端工程师</h3>
-            <p>负责核心产品的前端架构设计与性能优化。</p>
+            <p class="timeline-date" data-i18n="work1.date">2024 — 至今</p>
+            <h3 data-i18n="work1.title">某科技公司 · 高级前端工程师</h3>
+            <p data-i18n="work1.description">负责核心产品的前端架构设计与性能优化。</p>
           </div>
           <div class="timeline-item">
             <p class="timeline-date">2021 — 2024</p>
-            <h3>某互联网公司 · 全栈开发</h3>
-            <p>从零搭建内部管理系统，服务 2000+ 用户。</p>
+            <h3 data-i18n="work2.title">某互联网公司 · 全栈开发</h3>
+            <p data-i18n="work2.description">从零搭建内部管理系统，服务 2000+ 用户。</p>
           </div>
         </div>
       </div>
 
       <!-- 教育经历 -->
       <div class="experience-col reveal">
-        <p class="col-label">🎓 教育经历</p>
+        <p class="col-label" data-i18n="experience.education">🎓 教育经历</p>
         <div class="timeline">
           <div class="timeline-item">
             <p class="timeline-date">2021 — 2024</p>
-            <h3>某大学 · 计算机科学硕士</h3>
-            <p>研究方向：自然语言处理与多模态学习。</p>
+            <h3 data-i18n="education1.title">某大学 · 计算机科学硕士</h3>
+            <p data-i18n="education1.description">研究方向：自然语言处理与多模态学习。</p>
           </div>
           <div class="timeline-item">
             <p class="timeline-date">2017 — 2021</p>
-            <h3>某大学 · 计算机科学学士</h3>
-            <p>GPA 3.8，获国家奖学金，参与多个开源项目。</p>
+            <h3 data-i18n="education2.title">某大学 · 计算机科学学士</h3>
+            <p data-i18n="education2.description">GPA 3.8，获国家奖学金，参与多个开源项目。</p>
           </div>
         </div>
       </div>
@@ -428,18 +811,250 @@
 </section>
 
 <!-- ========== FOOTER ========== -->
-<footer>
+<footer id="contact">
   <div class="container">
-    <p>© 2026 张三 · 使用 GitHub Pages 托管 · 用 ❤️ 构建</p>
+    <div class="footer-main">
+      <div>
+        <p class="footer-kicker" data-i18n="footer.kicker">保持联系</p>
+        <h2 class="footer-title" data-i18n="footer.title">有想法、合作机会，或者只是想打个招呼？</h2>
+        <div class="footer-links">
+          <a href="mailto:zacharyzhang95@163.com" data-i18n="footer.email">✉ 给我发邮件</a>
+          <a href="https://github.com/zacz08" target="_blank" rel="noreferrer">⌘ GitHub</a>
+          <a href="https://scholar.google.com/" target="_blank" rel="noreferrer">🎓 Google Scholar</a>
+        </div>
+      </div>
+      <a class="back-to-top" href="#top" aria-label="返回顶部">↑</a>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="current-year">2026</span> <span data-i18n="footer.name">张三</span></p>
+      <p data-i18n="footer.credit">使用 GitHub Pages 托管 · 用 ❤️ 构建</p>
+    </div>
   </div>
 </footer>
 
 <script>
-// Scroll reveal
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.15 });
-document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+const translations = {
+  zh: {
+    'page.title': '张三 — 个人主页',
+    'page.description': '张三的个人主页：项目、论文、工作与教育经历。',
+    'nav.label': '主导航',
+    'nav.home': '首页',
+    'nav.projects': '项目',
+    'nav.publications': '论文',
+    'nav.experience': '经历',
+    'nav.contact': '联系',
+    'nav.openMenu': '打开菜单',
+    'nav.closeMenu': '关闭菜单',
+    'nav.homeLabel': '返回首页',
+    'nav.language': 'Switch to English',
+    'hero.label': '👋 你好，我是',
+    'hero.bio': '一名热爱开源的全栈开发者 / 设计爱好者 / 终身学习者。专注于构建优雅且实用的数字产品。',
+    'hero.email': '✉ 邮箱',
+    'hero.explore': '↓ 查看项目',
+    'projects.title': '精选项目',
+    'projects.intro': '以下为示例项目卡片。你可以稍后替换封面、介绍、技术栈和项目链接。',
+    'projects.sample': '示例',
+    'projects.comingSoon': '详情待添加 →',
+    'project1.title': '个人知识库',
+    'project1.description': '用于整理笔记、收藏与研究资料的全栈知识管理应用。',
+    'project1.alt': '个人知识库项目示例封面',
+    'project2.title': '数据可视化平台',
+    'project2.description': '将复杂数据转化为清晰、可交互图表的轻量分析平台。',
+    'project2.alt': '数据可视化项目示例封面',
+    'project3.title': '开源开发工具',
+    'project3.description': '用于自动化重复工作、提升团队开发效率的命令行工具。',
+    'project3.alt': '开源开发工具项目示例封面',
+    'publications.intro': '以下论文目前为模板示例，请替换为你的真实发表内容与链接。',
+    'experience.title': '经历',
+    'experience.work': '💼 工作经历',
+    'experience.education': '🎓 教育经历',
+    'work1.date': '2024 — 至今',
+    'work1.title': '某科技公司 · 高级前端工程师',
+    'work1.description': '负责核心产品的前端架构设计与性能优化。',
+    'work2.title': '某互联网公司 · 全栈开发',
+    'work2.description': '从零搭建内部管理系统，服务 2000+ 用户。',
+    'education1.title': '某大学 · 计算机科学硕士',
+    'education1.description': '研究方向：自然语言处理与多模态学习。',
+    'education2.title': '某大学 · 计算机科学学士',
+    'education2.description': 'GPA 3.8，获国家奖学金，参与多个开源项目。',
+    'footer.kicker': '保持联系',
+    'footer.title': '有想法、合作机会，或者只是想打个招呼？',
+    'footer.email': '✉ 给我发邮件',
+    'footer.name': '张三',
+    'footer.credit': '使用 GitHub Pages 托管 · 用 ❤️ 构建',
+    'footer.backToTop': '返回顶部'
+  },
+  en: {
+    'page.title': 'Zhang San — Personal Homepage',
+    'page.description': 'The personal homepage of Zhang San: projects, publications, work, and education.',
+    'nav.label': 'Main navigation',
+    'nav.home': 'Home',
+    'nav.projects': 'Projects',
+    'nav.publications': 'Publications',
+    'nav.experience': 'Experience',
+    'nav.contact': 'Contact',
+    'nav.openMenu': 'Open menu',
+    'nav.closeMenu': 'Close menu',
+    'nav.homeLabel': 'Back to home',
+    'nav.language': '切换到中文',
+    'hero.label': '👋 Hello, I am',
+    'hero.bio': 'An open-source enthusiast, full-stack developer, design lover, and lifelong learner focused on building elegant and practical digital products.',
+    'hero.email': '✉ Email',
+    'hero.explore': '↓ Explore projects',
+    'projects.title': 'Featured Projects',
+    'projects.intro': 'These are sample project cards. Replace the covers, descriptions, tech stacks, and links with your own work later.',
+    'projects.sample': 'Sample',
+    'projects.comingSoon': 'Details coming soon →',
+    'project1.title': 'Personal Knowledge Base',
+    'project1.description': 'A full-stack knowledge management app for notes, bookmarks, and research materials.',
+    'project1.alt': 'Sample cover for a personal knowledge base project',
+    'project2.title': 'Data Visualization Platform',
+    'project2.description': 'A lightweight analytics platform that turns complex data into clear, interactive charts.',
+    'project2.alt': 'Sample cover for a data visualization project',
+    'project3.title': 'Open-source Dev Tool',
+    'project3.description': 'A command-line tool that automates repetitive work and improves team productivity.',
+    'project3.alt': 'Sample cover for an open-source developer tool',
+    'publications.intro': 'The publications below are template examples. Replace them with your real work and links.',
+    'experience.title': 'Experience',
+    'experience.work': '💼 Work',
+    'experience.education': '🎓 Education',
+    'work1.date': '2024 — Present',
+    'work1.title': 'Tech Company · Senior Frontend Engineer',
+    'work1.description': 'Led frontend architecture and performance optimization for core products.',
+    'work2.title': 'Internet Company · Full-stack Developer',
+    'work2.description': 'Built an internal management system from scratch, serving more than 2,000 users.',
+    'education1.title': 'University · M.Sc. in Computer Science',
+    'education1.description': 'Research interests: natural language processing and multimodal learning.',
+    'education2.title': 'University · B.Sc. in Computer Science',
+    'education2.description': 'GPA 3.8, National Scholarship recipient, and open-source contributor.',
+    'footer.kicker': 'Get in touch',
+    'footer.title': 'Have an idea, a collaboration opportunity, or just want to say hello?',
+    'footer.email': '✉ Send me an email',
+    'footer.name': 'Zhang San',
+    'footer.credit': 'Hosted on GitHub Pages · Built with ❤️',
+    'footer.backToTop': 'Back to top'
+  }
+};
+
+const siteNav = document.getElementById('site-nav');
+const navMenu = document.getElementById('nav-menu');
+const menuToggle = document.getElementById('menu-toggle');
+const langToggle = document.getElementById('lang-toggle');
+const navBrand = document.querySelector('.nav-brand');
+const backToTop = document.querySelector('.back-to-top');
+let currentLanguage = 'zh';
+
+function saveLanguage(language) {
+  try { localStorage.setItem('site-language', language); } catch (_) { /* Storage may be unavailable. */ }
+}
+
+function getSavedLanguage() {
+  try { return localStorage.getItem('site-language'); } catch (_) { return null; }
+}
+
+function isMenuOpen() {
+  return siteNav.classList.contains('menu-open');
+}
+
+function updateMenuLabel() {
+  const key = isMenuOpen() ? 'nav.closeMenu' : 'nav.openMenu';
+  menuToggle.setAttribute('aria-label', translations[currentLanguage][key]);
+}
+
+function setMenuOpen(open) {
+  siteNav.classList.toggle('menu-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  updateMenuLabel();
+}
+
+function setLanguage(language, persist = true) {
+  currentLanguage = language === 'en' ? 'en' : 'zh';
+  const copy = translations[currentLanguage];
+
+  document.documentElement.lang = currentLanguage === 'en' ? 'en' : 'zh-CN';
+  document.title = copy['page.title'];
+  document.querySelector('meta[name="description"]').setAttribute('content', copy['page.description']);
+
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const key = element.dataset.i18n;
+    if (copy[key]) element.textContent = copy[key];
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach(element => {
+    const key = element.dataset.i18nAlt;
+    if (copy[key]) element.setAttribute('alt', copy[key]);
+  });
+
+  siteNav.setAttribute('aria-label', copy['nav.label']);
+  navBrand.setAttribute('aria-label', copy['nav.homeLabel']);
+  langToggle.setAttribute('aria-label', copy['nav.language']);
+  backToTop.setAttribute('aria-label', copy['footer.backToTop']);
+  updateMenuLabel();
+  if (persist) saveLanguage(currentLanguage);
+}
+
+langToggle.addEventListener('click', () => {
+  setLanguage(currentLanguage === 'zh' ? 'en' : 'zh');
+});
+
+menuToggle.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
+navMenu.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => setMenuOpen(false));
+});
+document.addEventListener('click', event => {
+  if (isMenuOpen() && !siteNav.contains(event.target)) setMenuOpen(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && isMenuOpen()) {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 720 && isMenuOpen()) setMenuOpen(false);
+});
+
+function updateNavState() {
+  siteNav.classList.toggle('scrolled', window.scrollY > 24);
+}
+updateNavState();
+window.addEventListener('scroll', updateNavState, { passive: true });
+
+document.querySelectorAll('[data-placeholder-link]').forEach(link => {
+  link.addEventListener('click', event => event.preventDefault());
+});
+
+const revealElements = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.body.classList.add('reveal-ready');
+  revealElements.forEach(element => revealObserver.observe(element));
+} else {
+  revealElements.forEach(element => element.classList.add('visible'));
+}
+
+if ('IntersectionObserver' in window) {
+  const sections = document.querySelectorAll('#top, main section, body > section, footer');
+  const sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.classList.toggle('active', link.dataset.section === entry.target.id);
+      });
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  sections.forEach(section => sectionObserver.observe(section));
+}
+
+document.getElementById('current-year').textContent = new Date().getFullYear();
+const savedLanguage = getSavedLanguage();
+setLanguage(savedLanguage === 'en' ? 'en' : 'zh', false);
 </script>
 </body>
 </html>
