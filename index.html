@@ -243,6 +243,7 @@
     opacity: 0; animation: fadeUp .8s .4s forwards;
   }
   .hero-name .accent { color: var(--accent); }
+  html[lang="en"] .hero-name .name-first { margin-right: .2em; }
 
   .hero-bio {
     font-size: 1.1rem;
@@ -271,6 +272,13 @@
     opacity: 1;
     box-shadow: 0 0 20px var(--accent-glow);
   }
+  .icon-sprite { display: none; }
+  .social-icon {
+    width: 1.05em;
+    height: 1.05em;
+    flex: 0 0 1.05em;
+  }
+  .social-icon.github { fill: currentColor; }
 
   /* — Sections — */
   section { padding: 5rem 0; }
@@ -512,6 +520,9 @@
   }
   .footer-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
   .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
     padding: .55rem 1rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -606,6 +617,16 @@
 </head>
 <body>
 
+<!-- Reusable social icons: SVG is embedded so the page has no external icon dependency. -->
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="icon-github" viewBox="0 0 24 24">
+    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.19-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .08 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.9c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.93.68 1.88 0 1.36-.01 2.46-.01 2.8 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
+  </symbol>
+  <symbol id="icon-google-scholar" viewBox="0 0 24 24">
+    <path fill="currentColor" d="m12 3-11 6 4 2.18V17l7 4 7-4v-5.82l2-1.09V17h2V9L12 3Zm5 13.2L12 19l-5-2.8v-3.93l5 2.73 5-2.73v3.93Zm-5-3.7L5.1 9 12 5.25 18.9 9 12 12.5Z"/>
+  </symbol>
+</svg>
+
 <!-- ========== FIXED NAVIGATION ========== -->
 <nav class="site-nav" id="site-nav" aria-label="主导航">
   <div class="container nav-inner">
@@ -645,12 +666,12 @@
 
     <div class="hero-text">
       <p class="hero-label" data-i18n="hero.label">👋 你好，我是</p>
-      <h1 class="hero-name">张<span class="accent">程</span></h1>
+      <h1 class="hero-name"><span class="name-first" data-i18n="hero.nameFirst">张</span><span class="accent" data-i18n="hero.nameLast">程</span></h1>
       <p class="hero-bio" data-i18n="hero.bio">一名热爱开源的全栈开发者 / 设计爱好者 / 终身学习者。专注于构建优雅且实用的数字产品。</p>
       <div class="hero-links">
-        <a href="https://github.com/zacz08" target="_blank" rel="noreferrer">⌘ GitHub</a>
+        <a href="https://github.com/zacz08" target="_blank" rel="noreferrer"><svg class="social-icon github" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub</a>
         <a href="mailto:zacharyzhang95@163.com" data-i18n="hero.email">✉ 邮箱</a>
-        <a href="https://scholar.google.com/" target="_blank" rel="noreferrer">🎓 Google Scholar</a>
+        <a href="https://scholar.google.com/" target="_blank" rel="noreferrer"><svg class="social-icon" aria-hidden="true"><use href="#icon-google-scholar"></use></svg>Google Scholar</a>
         <a href="#projects" data-i18n="hero.explore">↓ 查看项目</a>
       </div>
     </div>
@@ -735,7 +756,7 @@
         <div class="pub-links">
           <a href="#" data-placeholder-link>PDF</a>
           <a href="#" data-placeholder-link>arXiv</a>
-          <a href="#" data-placeholder-link>Code</a>
+          <a href="https://github.com/zacz08/cg-bev.git" target="_blank" rel="noreferrer">Code</a>
         </div>
       </li>
 
@@ -824,8 +845,8 @@
         <h2 class="footer-title" data-i18n="footer.title">有想法、合作机会，或者只是想打个招呼？</h2>
         <div class="footer-links">
           <a href="mailto:zacharyzhang95@163.com" data-i18n="footer.email">✉ 给我发邮件</a>
-          <a href="https://github.com/zacz08" target="_blank" rel="noreferrer">⌘ GitHub</a>
-          <a href="https://scholar.google.com/" target="_blank" rel="noreferrer">🎓 Google Scholar</a>
+          <a href="https://github.com/zacz08" target="_blank" rel="noreferrer"><svg class="social-icon github" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub</a>
+          <a href="https://scholar.google.com/" target="_blank" rel="noreferrer"><svg class="social-icon" aria-hidden="true"><use href="#icon-google-scholar"></use></svg>Google Scholar</a>
         </div>
       </div>
       <a class="back-to-top" href="#top" aria-label="返回顶部">↑</a>
@@ -853,6 +874,8 @@ const translations = {
     'nav.homeLabel': '返回首页',
     'nav.language': 'Switch to English',
     'hero.label': '👋 你好，我是',
+    'hero.nameFirst': '张',
+    'hero.nameLast': '程',
     'hero.bio': '一名热爱开源的全栈开发者 / 设计爱好者 / 终身学习者。专注于构建优雅且实用的数字产品。',
     'hero.email': '✉ 邮箱',
     'hero.explore': '↓ 查看项目',
@@ -907,6 +930,8 @@ const translations = {
     'nav.homeLabel': 'Back to home',
     'nav.language': '切换到中文',
     'hero.label': '👋 Hello, I am',
+    'hero.nameFirst': 'Zachary',
+    'hero.nameLast': 'Zhang',
     'hero.bio': 'An open-source enthusiast, full-stack developer, design lover, and lifelong learner focused on building elegant and practical digital products.',
     'hero.email': '✉ Email',
     'hero.explore': '↓ Explore projects',
